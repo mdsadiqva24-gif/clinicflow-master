@@ -1,0 +1,46 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit",
+    "licence:cli": "tsx scripts/licence-cli.ts",
+    "owner:bootstrap": "tsx scripts/bootstrap-owner.ts",
+    "test": "tsx --test src/utils/validation.test.ts src/utils/safeUrl.test.ts server/src/middleware/security.test.ts server/src/middleware/hardening.test.ts server/src/lib/licenceCrypto.test.ts server/src/routes/licence.test.ts server/src/routes/public.test.ts server/src/routes/patient.test.ts server/src/lib/scheduling.test.ts server/src/routes/schedule.test.ts server/src/services/bookingService.test.ts server/src/services/notifications.test.ts server/src/routes/appointments.test.ts server/src/routes/admin.test.ts server/src/routes/staff.test.ts server/src/e2e/workflow.test.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/cors": "^2.8.19",
+    "@vitejs/plugin-react": "^6.1.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^9.0.0",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-router-dom": "^7.18.8",
+    "vite": "^8.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}

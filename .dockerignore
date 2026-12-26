@@ -1,0 +1,31 @@
+# Dependencies & local builds
+node_modules
+dist
+server.mjs
+server.js
+*.tsbuildinfo
+
+# Environment & secrets (NEVER include in Docker build context)
+.env
+.env.*
+*.pem
+*.key
+*serviceAccount*.json
+*credentials*.json
+
+# Version control & editor metadata
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+
+# Tests, documentation, and local automation artifacts
+**/*.test.ts
+**/*.test.tsx
+docs
+scripts
+.playwright-cli
+.aistudio
+*.log
+tmp

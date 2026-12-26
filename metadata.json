@@ -1,0 +1,6 @@
+{
+  "name": "ClinicFlow",
+  "description": "Single-clinic appointment booking web suite for independent clinics in India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

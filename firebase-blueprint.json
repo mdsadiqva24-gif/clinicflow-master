@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "ClinicProfile": {
+      "title": "ClinicProfile",
+      "description": "Public clinic identity, contact details, and timezone.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "registrationNumber": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "addressLine1": { "type": "string", "maxLength": 160 },
+        "addressLine2": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "pattern": "^[1-9][0-9]{5}$", "maxLength": 6 },
+        "timezone": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["name", "timezone"]
+    },
+    "ClinicSchedule": {
+      "title": "ClinicSchedule",
+      "description": "Clinic-wide operating schedule and booking policy.",
+      "type": "object",
+      "properties": {
+        "timezone": { "type": "string", "maxLength": 64 },
+        "slotDurationMinutes": { "type": "number" },
+        "maxAdvanceBookingDays": { "type": "number" },
+        "minNoticeMinutes": { "type": "number" }
+      },
+      "required": ["timezone", "slotDurationMinutes"]
+    },
+    "ClinicLicence": {
+      "title": "ClinicLicence",
+      "description": "Vendor-controlled clinic trial and licence state (server-only).",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending_activation", "trial", "active", "expired", "suspended"]
+        },
+        "trialStartedAt": { "type": "string", "format": "date-time" },
+        "trialExpiresAt": { "type": "string", "format": "date-time" },
+        "licenceExpiresAt": { "type": "string", "format": "date-time" },
+        "planName": { "type": "string", "maxLength": 64 },
+        "signature": { "type": "string", "maxLength": 512 },
+        "revision": { "type": "number" }
+      },
+      "required": ["status", "planName", "signature", "revision"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Server-authoritative user profile and RBAC assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "pattern": "^[6-9][0-9]{9}$", "maxLength": 10 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "doctor", "nurse", "helper", "patient"]
+        },
+        "active": { "type": "boolean" },
+        "permissions": { "type": "array" },
+        "consentAccepted": { "type": "boolean" }
+      },
+      "required": ["uid", "name", "role", "active"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Practising doctor profile and weekly availability.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "speciality": { "type": "string", "maxLength": 100 },
+        "qualifications": { "type": "string", "maxLength": 200 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["doctorId", "name", "speciality", "active"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Outpatient consultation service and duration.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "durationMinutes": { "type": "number" },
+        "visible": { "type": "boolean" }
+      },
+      "required": ["serviceId", "name", "durationMinutes", "visible"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Appointment record written exclusively by the backend API.",
+      "type": "object",
+      "properties": {
+        "apptId": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "serviceId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "startTime": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "maxLength": 5 },
+        "startMinute": { "type": "number" },
+        "endMinute": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "arrived", "completed", "cancelled", "no_show"]
+        }
+      },
+      "required": ["apptId", "patientId", "doctorId", "serviceId", "date", "startTime", "status"]
+    },
+    "DoctorDaySchedule": {
+      "title": "DoctorDaySchedule",
+      "description": "Transactional concurrency guard per doctor per date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "version": { "type": "number" }
+      },
+      "required": ["id", "doctorId", "date", "version"]
+    },
+    "IdempotencyKey": {
+      "title": "IdempotencyKey",
+      "description": "Request deduplication key record (server-only).",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "route": { "type": "string", "maxLength": 128 },
+        "statusCode": { "type": "number" }
+      },
+      "required": ["key", "actorUid", "route", "statusCode"]
+    },
+    "WebsiteContent": {
+      "title": "WebsiteContent",
+      "description": "Published clinic website CMS page content.",
+      "type": "object",
+      "properties": {
+        "pageId": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 120 },
+        "published": { "type": "boolean" }
+      },
+      "required": ["pageId", "title", "published"]
+    },
+    "NotificationTemplate": {
+      "title": "NotificationTemplate",
+      "description": "Server-managed notification message template.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 80 },
+        "channel": { "type": "string", "enum": ["sms", "whatsapp", "email"] },
+        "enabled": { "type": "boolean" }
+      },
+      "required": ["eventId", "channel", "enabled"]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Append-only outbound notification delivery log.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128 },
+        "eventId": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["queued", "sent", "failed"] }
+      },
+      "required": ["logId", "eventId", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and administrative audit log.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "maxLength": 32 },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 80 },
+        "entityId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["logId", "actorUid", "actorRole", "action", "entityType", "entityId"]
+    }
+  },
+  "firestore": {
+    "/clinicSettings/profile": {
+      "schema": { "$ref": "ClinicProfile" },
+      "description": "Public clinic profile document."
+    },
+    "/clinicSettings/schedule": {
+      "schema": { "$ref": "ClinicSchedule" },
+      "description": "Server-managed clinic operating schedule."
+    },
+    "/clinicLicence/current": {
+      "schema": { "$ref": "ClinicLicence" },
+      "description": "Vendor-controlled trial and licence state."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "User" },
+      "description": "User profiles and RBAC role assignments."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "Doctor" },
+      "description": "Doctor directory records."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "Service" },
+      "description": "Clinic services catalog."
+    },
+    "/appointments/{apptId}": {
+      "schema": { "$ref": "Appointment" },
+      "description": "Patient and walk-in appointment records."
+    },
+    "/doctorDaySchedules/{scheduleId}": {
+      "schema": { "$ref": "DoctorDaySchedule" },
+      "description": "Concurrency guard documents per doctor and date."
+    },
+    "/idempotencyKeys/{key}": {
+      "schema": { "$ref": "IdempotencyKey" },
+      "description": "Server-side idempotency guard records."
+    },
+    "/websiteContent/{pageId}": {
+      "schema": { "$ref": "WebsiteContent" },
+      "description": "Public CMS pages."
+    },
+    "/notificationTemplates/{eventId}": {
+      "schema": { "$ref": "NotificationTemplate" },
+      "description": "Server-side notification templates."
+    },
+    "/notificationLogs/{logId}": {
+      "schema": { "$ref": "NotificationLog" },
+      "description": "Append-only notification delivery logs."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Append-only security audit logs."
+    }
+  }
+}
